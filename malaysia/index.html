@@ -90,6 +90,7 @@
 .tl-name { font-size: 15px; font-weight: 600; color: #1d1d1f; margin-bottom: 3px; }
 .tl-name-en { font-size: 12px; color: #aaa; font-weight: 400; margin-left: 4px; }
   .tl-desc { font-size: 13px; color: #555; line-height: 1.6; margin-top: 4px; }
+  .tl-desc a { color: #1565C0; word-break: break-all; }
   .tl-tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 500; margin-top: 6px; margin-right: 4px; }
   .tl-tip { font-size: 12px; color: #E65100; background: #FFF8E1; padding: 6px 10px; border-radius: 8px; margin-top: 8px; display: inline-block; }
   .tl-optional { opacity: .6; }
@@ -421,6 +422,7 @@
   .level-good { background: #E8F5E9; color: #2E7D32; }
   .tip-body { font-size: 13px; color: #555; line-height: 1.7; }
   .tip-body strong { color: #1d1d1f; font-weight: 600; }
+  .tip-body a { color: #1565C0; word-break: break-all; }
   .tip-compare { display: flex; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
   .tip-compare-item { flex: 1; min-width: 140px; padding: 10px 14px; border-radius: 10px; font-size: 12px; line-height: 1.5; }
   .tip-cn { background: #FFF8E1; border: 1px solid #FFE082; }
@@ -602,6 +604,16 @@
     <div class="timeline">
       
       <div class="tl-item">
+        <div class="tl-dot-wrap"><div class="tl-dot dot-activity"></div></div>
+        <div class="tl-content">
+          <div class="tl-time">登机前</div>
+          <div class="tl-name">提前填报马来西亚电子入境卡（MDAC）</div>
+          <div class="tl-desc"><strong>填报时间：</strong>入境前 <strong>3 天内</strong>（<strong>1月25日–28日登机前</strong>）在线填完，免费。<br><strong>官方入口：</strong><a href="https://imigresen-online.imi.gov.my/mdac/main" target="_blank" rel="noopener">https://imigresen-online.imi.gov.my/mdac/main</a>（认准移民局官网，别点收费代填广告）。<br><strong>填报要点：</strong>一家三口<strong>每人各填 1 份</strong>（3 岁跳跳也要填）；抵达航班填 <strong>FM885</strong>，离境日期填 <strong>2027-02-04</strong>，第一晚住宿填 <strong>Pulse Grande Hotel Putrajaya</strong>（订好后按确认单填地址与邮编）。<br><strong>过关备查：</strong>提交后邮箱会收到确认回执（PDF/PIN），<strong>提前截图存手机相册</strong>（最好离线可看）。</div>
+          <div class="tl-tip">浦东 T1 登机前确认三份 MDAC 都已提交，并把回执截图存进相册。</div>
+          <span class="tl-tag tag-tips">入境前必填</span>
+        </div>
+      </div>
+      <div class="tl-item">
         <div class="tl-dot-wrap"><div class="tl-dot dot-transport"></div></div>
         <div class="tl-content">
           <div class="tl-time">09:20</div>
@@ -616,7 +628,7 @@
         <div class="tl-content">
           <div class="tl-time">14:55</div>
           <div class="tl-name">抵达吉隆坡 KLIA T1</div>
-          <div class="tl-desc">入境、取行李、出到达大厅按约 15:40–16:25 预留，不是实测。出关后先取马币，再叫车去布城。</div>
+          <div class="tl-desc">入境、取行李、出到达大厅按约 15:40–16:25 预留，不是实测。过关时备好 <strong>护照 + MDAC 回执截图 + 返程机票（ZH336）+ 第一晚酒店预订单</strong>。带 3 岁小朋友走人工通道即可。出关后先取马币，再叫车去布城。</div>
           <div class="tl-loc"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg> <span>Kuala Lumpur International Airport Terminal 1 · <a href="https://www.google.com/maps/search/?api=1&query=Kuala+Lumpur+International+Airport+Terminal+1" target="_blank" rel="noopener">地图</a></span></div>
           <span class="tl-tag tag-transport">国际入境</span>
         </div>
@@ -1298,7 +1310,7 @@
 <div class="tips-quick-ref" id="tips-quick">
   <h3>🚨 中国游客最常踩的坑</h3>
   <table class="tips-quick-table">
-    <tr><td>❌ 不填 MDAC 就出发</td><td>✅ 抵达前 3 天内，建议 1/25–1/27，官网免费</td></tr>
+    <tr><td>❌ 不填 MDAC 就出发</td><td>✅ 入境前 3 天内，1/25–1/28 登机前官网免费填完</td></tr>
     <tr><td>❌ 穿短裤吊带进清真寺</td><td>✅ 遮肩过膝，女士包头</td></tr>
     <tr><td>❌ 用左手递东西、用食指指人</td><td>✅ 右手或双手，指方向用大拇指</td></tr>
     <tr><td>❌ 在马来餐厅要猪肉</td><td>✅ 尊重清真，猪肉去华人餐馆</td></tr>
@@ -1312,9 +1324,9 @@
 </div>
 <div class="tips-section" id="tips-entry">
   <div class="tips-section-header"><div class="tips-section-icon" style="background:#E3F2FD;">🛂</div><div class="tips-section-title">入境与证件</div></div>
-  <div class="tip-card danger"><div class="tip-card-inner"><div class="tip-title"><span class="tip-level level-danger">高危</span> 提前填 MDAC</div><div class="tip-body">官网免费：imigresen-online.imi.gov.my。抵达前 3 天内填。这趟建议 1月25日–27日。别用第三方收费网站。本页不写护照号。</div></div></div>
+  <div class="tip-card danger"><div class="tip-card-inner"><div class="tip-title"><span class="tip-level level-danger">高危</span> 提前填 MDAC</div><div class="tip-body">入境前 3 天内（1月25日–28日登机前）在线填完，免费。官方入口：<a href="https://imigresen-online.imi.gov.my/mdac/main" target="_blank" rel="noopener">imigresen-online.imi.gov.my/mdac/main</a>。认准移民局官网，别点收费代填广告。一家三口每人各填 1 份，3 岁跳跳也要填。抵达航班填 FM885，离境日期填 2027-02-04，第一晚住宿填 Pulse Grande Hotel Putrajaya（订好后按确认单填地址与邮编）。提交后把确认回执截图存手机相册。本页不写护照号。</div></div></div>
   <div class="tip-card good"><div class="tip-card-inner"><div class="tip-title"><span class="tip-level level-good">好消息</span> 中国护照免签</div><div class="tip-body">《中马互免签证协定》2025 年 7 月 17 日生效。普通护照有效期不少于 6 个月，单次停留不超过 30 天，180 天内累计不超过 90 天。出发前再核。</div></div></div>
-  <div class="tip-card info"><div class="tip-card-inner"><div class="tip-title"><span class="tip-level level-info">了解</span> 落地 KLIA T1</div><div class="tip-body">跟着 Immigration 指示牌走。首次入境、儿童可能仍需人工柜台，以现场为准。出关、取行李后，先在到达大厅用中行或工行银联借记卡取马币，再打车去布城。</div></div></div>
+  <div class="tip-card info"><div class="tip-card-inner"><div class="tip-title"><span class="tip-level level-info">了解</span> 落地 KLIA T1</div><div class="tip-body">跟着 Immigration 指示牌走。过关时备好护照、MDAC 回执截图、返程机票（ZH336）和第一晚酒店预订单。带 3 岁小朋友走人工通道即可，以现场为准。出关、取行李后，先在到达大厅用中行或工行银联借记卡取马币，再打车去布城。</div></div></div>
   <div class="tip-card warning"><div class="tip-card-inner"><div class="tip-title"><span class="tip-level level-warning">注意</span> 沙巴出入境只是背景</div><div class="tip-body">沙巴、砂拉越自己管理出入境，进出要查护照。这趟不去沙巴，不要按旧手册准备亚庇入境章。</div></div></div>
   <div class="tip-card warning"><div class="tip-card-inner"><div class="tip-title"><span class="tip-level level-warning">注意</span> 毒品与违禁品</div><div class="tip-body">不要帮陌生人带任何东西。儿童常用药带原包装和说明书。电子烟属于受限物品，最好别带。</div></div></div>
 </div>
@@ -1414,7 +1426,7 @@ let expenses = loadExpenses();
 const defaultChecklist = [
   { section:'证件 & 钱', items:[
     {name:'护照 ×3（含跳跳）',note:'出发前再核有效期；这趟不去沙巴',checked:false},
-    {name:'MDAC ×3',note:'1/25–1/27 官网免费填写',checked:false},
+    {name:'MDAC ×3',note:'1/25–1/28 登机前官网免费填写，回执截图存相册',checked:false},
     {name:'已订机票 FM885 / AK6314 / ZH336',note:'AK6249 未确认已订',checked:false},
     {name:'酒店预订确认单',note:'全部未订，订好再补',checked:false},
     {name:'中行/工行手机银行确认打开境外 ATM 取现权限，随身带实体银联借记卡 + Visa/Mastercard 全币种卡（刷卡选 MYR 结算）',note:'落地 KLIA T1 用 Maybank / CIMB 一次取 RM 800–1,200',checked:false},
@@ -1462,7 +1474,7 @@ function mergeChecklistDefaults(saved, defaults) {
     defSec.items.forEach(defItem => {
       const existing = sec.items.find(it => it.name === defItem.name);
       if (!existing) sec.items.push(JSON.parse(JSON.stringify(defItem)));
-      else if (defItem.name === '少量林吉特现金' || defItem.name === '信用卡 Visa/Mastercard') existing.note = defItem.note;
+      else if (defItem.name === '少量林吉特现金' || defItem.name === '信用卡 Visa/Mastercard' || defItem.name === 'MDAC ×3') existing.note = defItem.note;
     });
   });
   return saved;
