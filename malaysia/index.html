@@ -127,6 +127,18 @@
   .map-filter-btn:hover { background: #f0f0f0; }
   .map-filter-btn.active { background: #2E4057; color: #fff; }
 
+  /* Mini-map on itinerary tab */
+  .mini-map-card { background: #fff; border-radius: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.06); overflow: hidden; margin: -4px 0 14px; }
+  .mini-map-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px 7px; }
+  .mini-map-meta { font-size: 12px; font-weight: 600; color: #2E4057; line-height: 1.35; min-width: 0; }
+  .mini-map-expand { flex-shrink: 0; border: 1px solid #e0e0e0; background: #fff; color: #2E4057; border-radius: 10px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .mini-map-expand:hover { background: #f5f5f7; }
+  #miniMapContainer { width: 100%; height: 220px; background: #e8e8e8; }
+  #miniMapContainer .leaflet-popup-content { margin: 10px 12px; font-size: 12px; line-height: 1.45; }
+  @media (min-width: 768px) {
+    #miniMapContainer { height: 270px; }
+  }
+
   /* Lightbox */
   .lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.85); z-index: 300; align-items: center; justify-content: center; cursor: zoom-out; will-change: opacity; }
   .lightbox.show { display: flex; }
@@ -319,13 +331,17 @@
     .map-legend h4 { font-size: 11px; }
     .map-day-filter { max-width: 95vw; top: 8px; padding: 3px; }
     .map-filter-btn { padding: 4px 10px; font-size: 10px; }
+    .mini-map-card { margin-bottom: 12px; border-radius: 14px; }
+    .mini-map-bar { padding: 7px 10px 6px; }
+    .mini-map-meta { font-size: 11.5px; }
+    #miniMapContainer { height: 220px; }
 
     /* --- Lightbox --- */
     .lightbox img { max-width: 96vw; max-height: 88vh; border-radius: 4px; }
 
     /* --- 全局触摸优化 --- */
     .tab-btn, .day-pill, .filter-chip, .btn-add, .btn-del, .check-box,
-    .map-filter-btn, .tl-cert-link, .add-item-row button, .modal .btn-cancel, .modal .btn-save {
+    .map-filter-btn, .mini-map-expand, .tl-cert-link, .add-item-row button, .modal .btn-cancel, .modal .btn-save {
       -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
     }
@@ -526,6 +542,13 @@
   </div>
   <div class="day-nav">
     <span class="day-pill active" onclick="scrollToDay('day1')">D1 布城<span class="pill-date">1.28 周四</span></span><span class="day-pill" onclick="scrollToDay('day2')">D2 飞兰卡威<span class="pill-date">1.29 周五</span></span><span class="day-pill" onclick="scrollToDay('day3')">D3 跳岛<span class="pill-date">1.30 周六</span></span><span class="day-pill" onclick="scrollToDay('day4')">D4 换酒店<span class="pill-date">1.31 周日</span></span><span class="day-pill" onclick="scrollToDay('day5')">D5 飞槟城<span class="pill-date">2.1 周一</span></span><span class="day-pill" onclick="scrollToDay('day6')">D6 槟城<span class="pill-date">2.2 周二</span></span><span class="day-pill" onclick="scrollToDay('day7')">D7 槟城<span class="pill-date">2.3 周三</span></span><span class="day-pill" onclick="scrollToDay('day8')">D8 返程<span class="pill-date">2.4 周四</span></span><span class="day-pill" onclick="scrollToDay('overview')">总览<span class="pill-date">航班住宿</span></span>
+  </div>
+  <div class="mini-map-card" id="miniMapCard">
+    <div class="mini-map-bar">
+      <div class="mini-map-meta" id="miniMapMeta">Day 1 · 布城 · 4 个点位</div>
+      <button type="button" class="mini-map-expand" onclick="openFullMapFromMini()">放大地图</button>
+    </div>
+    <div id="miniMapContainer" role="img" aria-label="当日行程缩小地图"></div>
   </div>
   
   <div class="day-card day-active" id="day1">
@@ -1422,6 +1445,7 @@ function scrollToDay(id) {
   document.querySelectorAll('.day-card').forEach(function(c) { c.classList.remove('day-active'); });
   var el = document.getElementById(id);
   if (el) el.classList.add('day-active');
+  if (typeof updateMiniMapForDay === 'function') updateMiniMapForDay(id);
   var container = document.querySelector('#tab-itinerary .container');
   if (container) {
     var tabBar = document.querySelector('.tab-bar');
@@ -1576,31 +1600,69 @@ renderExpenses();
 renderChecklist();
 
 const spots = [
-  {id:1,name_zh:"KLIA T1",name_en:"Kuala Lumpur International Airport",lat:2.74480,lng:101.70745,day:1},
-  {id:2,name_zh:"Pulse Grande 布城（未订）",name_en:"Pulse Grande Hotel Putrajaya",lat:2.94318,lng:101.70018,day:1},
-  {id:3,name_zh:"布特拉清真寺",name_en:"Putra Mosque Putrajaya",lat:2.93608,lng:101.68868,day:1},
-  {id:4,name_zh:"阿拉曼大",name_en:"Alamanda Putrajaya",lat:2.93957,lng:101.71028,day:1},
-  {id:5,name_zh:"布城植物园",name_en:"Taman Botani Putrajaya",lat:2.94633,lng:101.69489,day:2},
-  {id:6,name_zh:"KLIA2",name_en:"KLIA2",lat:2.74416,lng:101.68544,day:2},
-  {id:7,name_zh:"兰卡威机场",name_en:"Langkawi International Airport",lat:6.33022,lng:99.72894,day:2},
-  {id:8,name_zh:"珍南海滩",name_en:"Pantai Cenang Langkawi",lat:6.29134,lng:99.72894,day:2},
-  {id:9,name_zh:"珍南海滩",name_en:"Pantai Cenang Langkawi",lat:6.29134,lng:99.72894,day:3},
-  {id:10,name_zh:"Pelangi（未订）",name_en:"Pelangi Beach Resort Langkawi",lat:6.29930,lng:99.72167,day:4},
-  {id:11,name_zh:"兰卡威机场",name_en:"Langkawi International Airport",lat:6.33022,lng:99.72894,day:5},
-  {id:12,name_zh:"槟城机场",name_en:"Penang International Airport",lat:5.29673,lng:100.27479,day:5},
-  {id:13,name_zh:"圣乔治教堂",name_en:"St George Church Penang",lat:5.41962,lng:100.33909,day:6},
-  {id:14,name_zh:"康华丽斯堡",name_en:"Fort Cornwallis",lat:5.42045,lng:100.34433,day:6},
-  {id:15,name_zh:"姓氏桥",name_en:"Chew Jetty Penang",lat:5.41197,lng:100.34003,day:6},
-  {id:16,name_zh:"侨生博物馆",name_en:"Pinang Peranakan Mansion",lat:5.41779,lng:100.34113,day:7},
-  {id:17,name_zh:"蓝屋",name_en:"Cheong Fatt Tze Mansion",lat:5.42152,lng:100.33477,day:7},
-  {id:18,name_zh:"榴莲天下一带",name_en:"Gat Lebuh Armenian Penang",lat:5.41409,lng:100.33870,day:7},
-  {id:19,name_zh:"槟城机场",name_en:"Penang International Airport",lat:5.29673,lng:100.27479,day:8}
+  {id:1,name_zh:"KLIA T1",name_en:"Kuala Lumpur International Airport",lat:2.74480,lng:101.70745,day:1,note:"抵达与国际入境"},
+  {id:2,name_zh:"Pulse Grande 布城（未订）",name_en:"Pulse Grande Hotel Putrajaya",lat:2.94318,lng:101.70018,day:1,note:"第一晚住宿，尚未预订"},
+  {id:3,name_zh:"布特拉清真寺",name_en:"Putra Mosque Putrajaya",lat:2.93608,lng:101.68868,day:1,note:"傍晚隔湖看外观"},
+  {id:4,name_zh:"阿拉曼大",name_en:"Alamanda Putrajaya",lat:2.93957,lng:101.71028,day:1,note:"商场晚饭"},
+  {id:5,name_zh:"布城植物园",name_en:"Taman Botani Putrajaya",lat:2.94633,lng:101.69489,day:2,note:"下午带娃逛入口一带"},
+  {id:6,name_zh:"KLIA2",name_en:"KLIA2",lat:2.74416,lng:101.68544,day:2,note:"亚航国内线出发"},
+  {id:7,name_zh:"兰卡威机场",name_en:"Langkawi International Airport",lat:6.33022,lng:99.72894,day:2,note:"抵达后打车去珍南"},
+  {id:8,name_zh:"珍南海滩",name_en:"Pantai Cenang Langkawi",lat:6.29134,lng:99.72894,day:2,note:"附近入住，酒店未订"},
+  {id:9,name_zh:"珍南海滩",name_en:"Pantai Cenang Langkawi",lat:6.29134,lng:99.72894,day:3,note:"跳岛、日落与沙滩活动"},
+  {id:10,name_zh:"Pelangi（未订）",name_en:"Pelangi Beach Resort Langkawi",lat:6.29930,lng:99.72167,day:4,note:"换酒店，尚未预订"},
+  {id:11,name_zh:"兰卡威机场",name_en:"Langkawi International Airport",lat:6.33022,lng:99.72894,day:5,note:"飞往槟城"},
+  {id:12,name_zh:"槟城机场",name_en:"Penang International Airport",lat:5.29673,lng:100.27479,day:5,note:"抵达后去乔治市，酒店未订"},
+  {id:13,name_zh:"圣乔治教堂",name_en:"St George Church Penang",lat:5.41962,lng:100.33909,day:6,note:"周二可看"},
+  {id:14,name_zh:"康华丽斯堡",name_en:"Fort Cornwallis",lat:5.42045,lng:100.34433,day:6,note:"城墙与海边"},
+  {id:15,name_zh:"姓氏桥",name_en:"Chew Jetty Penang",lat:5.41197,lng:100.34003,day:6,note:"傍晚木屋桥"},
+  {id:16,name_zh:"侨生博物馆",name_en:"Pinang Peranakan Mansion",lat:5.41779,lng:100.34113,day:7,note:"室内参观，馆内不能拍照"},
+  {id:17,name_zh:"蓝屋",name_en:"Cheong Fatt Tze Mansion",lat:5.42152,lng:100.33477,day:7,note:"可看蓝色外墙或导览"},
+  {id:18,name_zh:"榴莲天下一带",name_en:"Gat Lebuh Armenian Penang",lat:5.41409,lng:100.33870,day:7,note:"当季榴莲待确认"},
+  {id:19,name_zh:"槟城机场",name_en:"Penang International Airport",lat:5.29673,lng:100.27479,day:8,note:"值机出境，飞深圳"}
 ];
 const dayColors = {1:'#5C6BC0',2:'#26A69A',3:'#EF5350',4:'#AB47BC',5:'#FFA726',6:'#66BB6A',7:'#42A5F5',8:'#78909C'};
 const dayLabels = {1:'D1',2:'D2',3:'D3',4:'D4',5:'D5',6:'D6',7:'D7',8:'D8'};
+const dayCities = {1:'布城',2:'布城 → 兰卡威',3:'兰卡威',4:'兰卡威',5:'兰卡威 → 槟城',6:'槟城',7:'槟城',8:'槟城'};
 let map = null, markers = [], routeLines = [];
+let miniMap = null, miniMarkers = [], miniRouteLines = [];
+let miniMapDay = '1';
+let fullMapDayFilter = 'all';
+function spotPopupHtml(s) {
+  const note = s.note ? `<div style="margin-top:4px;color:#555">${s.note}</div>` : '';
+  return `<div style="min-width:160px"><b>${s.name_zh}</b><br><span style="font-size:11px;color:#888">${s.name_en}</span>${note}<br><a href="https://www.google.com/maps/search/${encodeURIComponent(s.name_en)}" target="_blank" rel="noopener">在 Google Maps 中打开 →</a></div>`;
+}
+function spotsForDay(dayFilter) {
+  return dayFilter === 'all' ? spots.slice() : spots.filter(s => String(s.day) === String(dayFilter));
+}
+function addSpotMarkers(targetMap, filtered, markerStore, options) {
+  const bounds = [];
+  const useDayOrder = options && options.dayOrder;
+  filtered.forEach((s, idx) => {
+    const color = dayColors[s.day] || '#78909C';
+    const label = useDayOrder ? (idx + 1) : s.id;
+    const size = (options && options.compact) ? 24 : 28;
+    const icon = L.divIcon({ className: '', html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${color};color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.3);border:2px solid #fff;">${label}</div>`, iconSize: [size, size], iconAnchor: [size/2, size/2], popupAnchor: [0, -size/2] });
+    const marker = L.marker([s.lat, s.lng], { icon }).bindPopup(spotPopupHtml(s)).addTo(targetMap);
+    markerStore.push(marker);
+    bounds.push([s.lat, s.lng]);
+  });
+  return bounds;
+}
+function addDayRoutes(targetMap, filtered, lineStore) {
+  const byDay = {};
+  filtered.forEach(s => {
+    if (!byDay[s.day]) byDay[s.day] = [];
+    byDay[s.day].push([s.lat, s.lng]);
+  });
+  Object.keys(byDay).forEach(day => {
+    const pts = byDay[day];
+    if (pts.length < 2) return;
+    const line = L.polyline(pts, { color: dayColors[day] || '#78909C', weight: 3, opacity: 0.75, dashArray: '6 6' }).addTo(targetMap);
+    lineStore.push(line);
+  });
+}
 function initMap() {
-  if (map) { map.invalidateSize(); return; }
+  if (map) { map.invalidateSize(); renderMarkers(fullMapDayFilter); return; }
   if (typeof L === 'undefined') { setTimeout(initMap, 100); return; }
   const container = document.getElementById('mapContainer');
   if (!container || container.clientHeight < 10) { setTimeout(initMap, 200); return; }
@@ -1608,32 +1670,96 @@ function initMap() {
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap', maxZoom: 19 }).addTo(map);
   L.control.zoom({ position: 'bottomright' }).addTo(map);
   setTimeout(() => map.invalidateSize(), 300);
-  renderMarkers('all');
+  renderMarkers(fullMapDayFilter);
   document.querySelectorAll('.map-filter-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.map-filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderMarkers(btn.dataset.day);
+      setFullMapDayFilter(btn.dataset.day);
     });
   });
 }
+function setFullMapDayFilter(dayFilter) {
+  fullMapDayFilter = String(dayFilter);
+  document.querySelectorAll('.map-filter-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.day === fullMapDayFilter);
+  });
+  if (map) renderMarkers(fullMapDayFilter);
+}
 function renderMarkers(dayFilter) {
+  if (!map) return;
   markers.forEach(m => map.removeLayer(m));
   routeLines.forEach(l => map.removeLayer(l));
   markers = []; routeLines = [];
-  const filtered = dayFilter === 'all' ? spots : spots.filter(s => String(s.day) === dayFilter);
-  const bounds = [];
-  filtered.forEach(s => {
-    const color = dayColors[s.day] || '#78909C';
-    const icon = L.divIcon({ className: '', html: `<div style="width:28px;height:28px;border-radius:50%;background:${color};color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.3);border:2px solid #fff;">${s.id}</div>`, iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -16] });
-    const marker = L.marker([s.lat, s.lng], { icon }).bindPopup(`<div style="min-width:160px"><b>${s.name_zh}</b><br><span style="font-size:11px;color:#888">${s.name_en}</span><br><a href="https://www.google.com/maps/search/${encodeURIComponent(s.name_en)}" target="_blank">在 Google Maps 中打开 →</a></div>`).addTo(map);
-    markers.push(marker);
-    bounds.push([s.lat, s.lng]);
-  });
+  const filtered = spotsForDay(dayFilter);
+  addDayRoutes(map, filtered, routeLines);
+  const bounds = addSpotMarkers(map, filtered, markers, { compact: false, dayOrder: false });
   if (bounds.length) map.fitBounds(bounds, { padding: [50, 50], maxZoom: 13 });
 }
+function miniMapMetaText(dayFilter, count) {
+  if (dayFilter === 'all') return `总览 · 全程 · ${count} 个点位`;
+  return `Day ${dayFilter} · ${dayCities[dayFilter] || ''} · ${count} 个点位`;
+}
+function initMiniMap() {
+  if (typeof L === 'undefined') { setTimeout(initMiniMap, 100); return; }
+  const container = document.getElementById('miniMapContainer');
+  if (!container) return;
+  if (miniMap) {
+    miniMap.invalidateSize();
+    renderMiniMarkers(miniMapDay);
+    return;
+  }
+  if (container.clientHeight < 10 || container.clientWidth < 10) { setTimeout(initMiniMap, 200); return; }
+  miniMap = L.map('miniMapContainer', { zoomControl: false, attributionControl: true, scrollWheelZoom: false }).setView([4.2, 101.3], 7);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OSM', maxZoom: 19 }).addTo(miniMap);
+  L.control.zoom({ position: 'bottomright' }).addTo(miniMap);
+  renderMiniMarkers(miniMapDay);
+  setTimeout(() => { if (miniMap) { miniMap.invalidateSize(); renderMiniMarkers(miniMapDay); } }, 250);
+}
+function renderMiniMarkers(dayFilter) {
+  miniMapDay = String(dayFilter);
+  const filtered = spotsForDay(miniMapDay);
+  const meta = document.getElementById('miniMapMeta');
+  if (meta) meta.textContent = miniMapMetaText(miniMapDay, filtered.length);
+  if (!miniMap) return;
+  miniMarkers.forEach(m => miniMap.removeLayer(m));
+  miniRouteLines.forEach(l => miniMap.removeLayer(l));
+  miniMarkers = []; miniRouteLines = [];
+  addDayRoutes(miniMap, filtered, miniRouteLines);
+  const bounds = addSpotMarkers(miniMap, filtered, miniMarkers, { compact: true, dayOrder: miniMapDay !== 'all' });
+  if (bounds.length) miniMap.fitBounds(bounds, { padding: [32, 32], maxZoom: 14 });
+}
+function updateMiniMapForDay(dayId) {
+  const dayFilter = dayId === 'overview' ? 'all' : String(dayId).replace('day', '');
+  miniMapDay = dayFilter;
+  if (!miniMap) { initMiniMap(); return; }
+  miniMap.invalidateSize();
+  renderMiniMarkers(dayFilter);
+}
+function getMiniMapDebug() {
+  if (!miniMap) return null;
+  const c = miniMap.getCenter();
+  return { day: miniMapDay, markers: miniMarkers.length, lat: c.lat, lng: c.lng, zoom: miniMap.getZoom(), routes: miniRouteLines.length };
+}
+function openFullMapFromMini() {
+  const target = miniMapDay === 'all' ? 'all' : miniMapDay;
+  fullMapDayFilter = target;
+  switchTab('map');
+  setTimeout(() => {
+    initMap();
+    setFullMapDayFilter(target);
+    if (map) map.invalidateSize();
+  }, 220);
+}
 const _origSwitchTab = switchTab;
-switchTab = function(tab) { _origSwitchTab(tab); if (tab === 'map') setTimeout(() => initMap(), 200); };
+switchTab = function(tab) {
+  _origSwitchTab(tab);
+  if (tab === 'map') setTimeout(() => initMap(), 200);
+  if (tab === 'itinerary') setTimeout(() => initMiniMap(), 80);
+};
+window.addEventListener('resize', function() {
+  if (miniMap && document.getElementById('tab-itinerary').classList.contains('active')) miniMap.invalidateSize();
+  if (map && document.getElementById('tab-map').classList.contains('active')) map.invalidateSize();
+});
+setTimeout(initMiniMap, 120);
 
 (function() {
   function tripCity() {
