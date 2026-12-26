@@ -1457,21 +1457,33 @@ const defaultChecklist = [
     {name:'少量林吉特现金',note:'落地一次取够；夜市、茶室、榴莲摊留 RM 10 / 20 / 50',checked:false},
     {name:'信用卡 Visa/Mastercard',note:'刷卡选 MYR 结算；Grab 提前绑卡',checked:false}
   ]},
+  { section:'洗漱 & 护肤', items:[
+    {name:'酒店洗漱：一般有洗发水、沐浴露、毛巾、吹风机、拖鞋',note:'四五星酒店',checked:false},
+    {name:'大人牙刷牙膏、梳子',note:'常不放或刷毛偏硬',checked:false},
+    {name:'大人洗面奶、护发素及常用护肤品',note:'建议自备',checked:false},
+    {name:'跳跳全套儿童洗漱',note:'牙刷牙膏、沐浴洗发露、面霜',checked:false}
+  ]},
   { section:'儿童专属（跳跳）', items:[
     {name:'轻便推车 + 背带',note:'姓氏桥、海滩、跳岛码头不一定适合推车',checked:false},
     {name:'便携儿童安全座椅',note:'Grab 不一定有儿童座椅',checked:false},
     {name:'儿童救生衣（3 岁尺码）',note:'跳岛快艇',checked:false},
-    {name:'儿童防晒霜 SPF50 + 宽檐帽',note:'',checked:false},
-    {name:'儿童驱蚊液',note:'',checked:false},
+    {name:'儿童防晒霜 SPF50 + 宽檐帽',note:'植物园、海边',checked:false},
+    {name:'驱蚊液（大人 + 跳跳）',note:'植物园、海边',checked:false},
     {name:'泳衣 + 替换衣服 + 防水袋',note:'兰卡威',checked:false},
-    {name:'儿童雨衣 / 折叠伞',note:'吉隆坡午后雷阵雨',checked:false},
-    {name:'儿童常用药 + 体温计',note:'',checked:false},
+    {name:'跳跳泳圈或浮力背心',note:'海边玩水',checked:false},
+    {name:'儿童雨衣 / 折叠伞',note:'热带阵雨',checked:false},
+    {name:'儿童退烧药 + 体温计',note:'',checked:false},
+    {name:'口服补液盐',note:'',checked:false},
+    {name:'蒙脱石散 / 益生菌',note:'',checked:false},
+    {name:'创可贴',note:'',checked:false},
+    {name:'湿巾、免洗洗手液',note:'夜市用餐实用',checked:false},
     {name:'水杯 + 零食 + 平板耳机',note:'几段飞机',checked:false},
-    {name:'薄长袖外套',note:'冷气房',checked:false}
+    {name:'薄长袖外套',note:'冷气很足',checked:false}
   ]},
   { section:'电子设备', items:[
     {name:'手机 + 充电器 + 充电宝',note:'',checked:false},
-    {name:'英标转换插头 Type G',note:'',checked:false},
+    {name:'英标转换插头 Type G',note:'大三孔，备 1–2 个',checked:false},
+    {name:'多口充电头或小排插',note:'晚上全家一起充',checked:false},
     {name:'eSIM / 当地电话卡',note:'提前备好马来流量；主卡开国际漫游并关数据漫游',checked:false},
     {name:'国内主卡国际漫游',note:'保证能收银行和 Grab 验证码短信',checked:false},
     {name:'手机防水袋',note:'跳岛、海滩',checked:false}
@@ -1480,6 +1492,13 @@ const defaultChecklist = [
     {name:'夏装',note:'',checked:false},
     {name:'遮肩过膝的衣服',note:'粉红清真寺',checked:false},
     {name:'凉鞋 + 步行鞋',note:'',checked:false},
+    {name:'大人薄长袖外套',note:'商场机场冷气足',checked:false},
+    {name:'晴雨折叠伞',note:'热带阵雨',checked:false},
+    {name:'大人防晒霜、遮阳帽、墨镜',note:'植物园、海边',checked:false},
+    {name:'止痒膏',note:'蚊虫叮咬',checked:false},
+    {name:'大人泳衣',note:'兰卡威',checked:false},
+    {name:'沙滩鞋',note:'海边、泳池',checked:false},
+    {name:'折叠衣架',note:'洗完泳衣方便晾',checked:false},
     {name:'返程外套',note:'按深圳/东莞天气',checked:false}
   ]},
   { section:'出行工具', items:[
@@ -1489,8 +1508,25 @@ const defaultChecklist = [
     {name:'旅行保险',note:'',checked:false}
   ]}
 ];
+const CHECKLIST_RENAMES = {
+  '儿童驱蚊液': '驱蚊液（大人 + 跳跳）',
+  '儿童常用药 + 体温计': '儿童退烧药 + 体温计'
+};
+const CHECKLIST_NOTE_SYNC = [
+  '少量林吉特现金','信用卡 Visa/Mastercard','MDAC ×3','酒店预订确认单',
+  '中行/工行手机银行确认打开境外 ATM 取现权限，随身带实体银联借记卡 + Visa/Mastercard 全币种卡（刷卡选 MYR 结算）',
+  'eSIM / 当地电话卡','Grab App','Google Maps 离线地图',
+  '儿童防晒霜 SPF50 + 宽檐帽','驱蚊液（大人 + 跳跳）','泳衣 + 替换衣服 + 防水袋',
+  '儿童雨衣 / 折叠伞','薄长袖外套','英标转换插头 Type G'
+];
 function mergeChecklistDefaults(saved, defaults) {
   if (!Array.isArray(saved) || !saved.length) return JSON.parse(JSON.stringify(defaults));
+  saved.forEach(sec => {
+    (sec.items || []).forEach(it => {
+      const renamed = CHECKLIST_RENAMES[it.name];
+      if (renamed) it.name = renamed;
+    });
+  });
   defaults.forEach(defSec => {
     let sec = saved.find(s => s.section === defSec.section);
     if (!sec) {
@@ -1500,7 +1536,7 @@ function mergeChecklistDefaults(saved, defaults) {
     defSec.items.forEach(defItem => {
       const existing = sec.items.find(it => it.name === defItem.name);
       if (!existing) sec.items.push(JSON.parse(JSON.stringify(defItem)));
-      else if (['少量林吉特现金','信用卡 Visa/Mastercard','MDAC ×3','酒店预订确认单','中行/工行手机银行确认打开境外 ATM 取现权限，随身带实体银联借记卡 + Visa/Mastercard 全币种卡（刷卡选 MYR 结算）','eSIM / 当地电话卡','Grab App','Google Maps 离线地图'].includes(defItem.name)) existing.note = defItem.note;
+      else if (CHECKLIST_NOTE_SYNC.includes(defItem.name)) existing.note = defItem.note;
     });
   });
   return saved;
