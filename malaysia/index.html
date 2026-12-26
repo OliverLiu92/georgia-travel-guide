@@ -7,9 +7,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>马来西亚亲子游手册 · 2027.1.28–2.4</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 20'%3E%3Cg fill='%23CC0001'%3E%3Crect width='28' height='20'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Crect y='1.43' width='28' height='1.43'/%3E%3Crect y='4.29' width='28' height='1.43'/%3E%3Crect y='7.14' width='28' height='1.43'/%3E%3Crect y='10' width='28' height='1.43'/%3E%3Crect y='12.86' width='28' height='1.43'/%3E%3Crect y='15.71' width='28' height='1.43'/%3E%3Crect y='18.57' width='28' height='1.43'/%3E%3C/g%3E%3Crect width='14' height='11.43' fill='%23010066'/%3E%3Ccircle cx='6' cy='5.7' r='3.6' fill='%23FC0'/%3E%3Ccircle cx='7' cy='5.7' r='3' fill='%23010066'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" media="print" onload="this.media='all'" />
-<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"></noscript>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+<script defer src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f5f7; color: #1d1d1f; min-height: 100vh; }
@@ -134,7 +133,11 @@
   .mini-map-expand { flex-shrink: 0; border: 1px solid #e0e0e0; background: #fff; color: #2E4057; border-radius: 10px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
   .mini-map-expand:hover { background: #f5f5f7; }
   #miniMapContainer { width: 100%; height: 220px; background: #e8e8e8; position: relative; z-index: 1; isolation: isolate; }
-  #miniMapContainer .leaflet-popup-content { margin: 10px 12px; font-size: 12px; line-height: 1.45; }
+  .ml-stop-marker { border-radius: 50%; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,.3); border: 2px solid #fff; cursor: pointer; }
+  .maplibregl-popup-content { border-radius: 12px; padding: 10px 12px; font-size: 12px; line-height: 1.45; box-shadow: 0 4px 16px rgba(0,0,0,.16); }
+  .maplibregl-popup-content a { color: #1565C0; }
+  .maplibregl-ctrl-group { border-radius: 10px !important; overflow: hidden; }
+  #miniMapContainer .maplibregl-ctrl-bottom-right { margin-bottom: 4px; }
   @media (min-width: 768px) {
     #miniMapContainer { height: 270px; }
   }
@@ -1623,10 +1626,13 @@ const spots = [
 const dayColors = {1:'#5C6BC0',2:'#26A69A',3:'#EF5350',4:'#AB47BC',5:'#FFA726',6:'#66BB6A',7:'#42A5F5',8:'#78909C'};
 const dayLabels = {1:'D1',2:'D2',3:'D3',4:'D4',5:'D5',6:'D6',7:'D7',8:'D8'};
 const dayCities = {1:'布城',2:'布城 → 兰卡威',3:'兰卡威',4:'兰卡威',5:'兰卡威 → 槟城',6:'槟城',7:'槟城',8:'槟城'};
-let map = null, markers = [], routeLines = [];
-let miniMap = null, miniMarkers = [], miniRouteLines = [];
+const MAP_STYLE = 'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json';
+let map = null, markers = [], routeCount = 0;
+let miniMap = null, miniMarkers = [], miniRouteCount = 0;
 let miniMapDay = '1';
 let fullMapDayFilter = 'all';
+let mapReady = false, miniMapReady = false;
+let mapFilterBound = false;
 function spotPopupHtml(s) {
   const note = s.note ? `<div style="margin-top:4px;color:#555">${s.note}</div>` : '';
   return `<div style="min-width:160px"><b>${s.name_zh}</b><br><span style="font-size:11px;color:#888">${s.name_en}</span>${note}<br><a href="https://www.google.com/maps/search/${encodeURIComponent(s.name_en)}" target="_blank" rel="noopener">在 Google Maps 中打开 →</a></div>`;
@@ -1634,48 +1640,130 @@ function spotPopupHtml(s) {
 function spotsForDay(dayFilter) {
   return dayFilter === 'all' ? spots.slice() : spots.filter(s => String(s.day) === String(dayFilter));
 }
-function addSpotMarkers(targetMap, filtered, markerStore, options) {
-  const bounds = [];
-  const useDayOrder = options && options.dayOrder;
-  filtered.forEach((s, idx) => {
-    const color = dayColors[s.day] || '#78909C';
-    const label = useDayOrder ? (idx + 1) : s.id;
-    const size = (options && options.compact) ? 24 : 28;
-    const icon = L.divIcon({ className: '', html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${color};color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.3);border:2px solid #fff;">${label}</div>`, iconSize: [size, size], iconAnchor: [size/2, size/2], popupAnchor: [0, -size/2] });
-    const marker = L.marker([s.lat, s.lng], { icon }).bindPopup(spotPopupHtml(s)).addTo(targetMap);
-    markerStore.push(marker);
-    bounds.push([s.lat, s.lng]);
-  });
-  return bounds;
-}
-function addDayRoutes(targetMap, filtered, lineStore) {
+function routeGeoJSON(filtered) {
   const byDay = {};
   filtered.forEach(s => {
     if (!byDay[s.day]) byDay[s.day] = [];
-    byDay[s.day].push([s.lat, s.lng]);
+    byDay[s.day].push([s.lng, s.lat]);
   });
+  const features = [];
   Object.keys(byDay).forEach(day => {
-    const pts = byDay[day];
-    if (pts.length < 2) return;
-    const line = L.polyline(pts, { color: dayColors[day] || '#78909C', weight: 3, opacity: 0.75, dashArray: '6 6' }).addTo(targetMap);
-    lineStore.push(line);
-  });
-}
-function initMap() {
-  if (map) { map.invalidateSize(); renderMarkers(fullMapDayFilter); return; }
-  if (typeof L === 'undefined') { setTimeout(initMap, 100); return; }
-  const container = document.getElementById('mapContainer');
-  if (!container || container.clientHeight < 10) { setTimeout(initMap, 200); return; }
-  map = L.map('mapContainer', { zoomControl: false }).setView([4.2, 101.3], 7);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap', maxZoom: 19 }).addTo(map);
-  L.control.zoom({ position: 'bottomright' }).addTo(map);
-  setTimeout(() => map.invalidateSize(), 300);
-  renderMarkers(fullMapDayFilter);
-  document.querySelectorAll('.map-filter-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      setFullMapDayFilter(btn.dataset.day);
+    const coords = byDay[day];
+    if (coords.length < 2) return;
+    features.push({
+      type: 'Feature',
+      properties: { color: dayColors[day] || '#78909C' },
+      geometry: { type: 'LineString', coordinates: coords }
     });
   });
+  return { type: 'FeatureCollection', features: features };
+}
+function whenMapReady(targetMap, cb) {
+  if (!targetMap) return;
+  if (targetMap.loaded() || targetMap.isStyleLoaded()) { cb(); return; }
+  targetMap.once('load', cb);
+}
+function setRouteData(targetMap, sourceId, layerId, filtered) {
+  const data = routeGeoJSON(filtered);
+  const apply = function() {
+    if (!targetMap.getSource(sourceId)) {
+      targetMap.addSource(sourceId, { type: 'geojson', data: data });
+      targetMap.addLayer({
+        id: layerId,
+        type: 'line',
+        source: sourceId,
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': ['get', 'color'],
+          'line-width': 3,
+          'line-opacity': 0.8,
+          'line-dasharray': [1.6, 1.4]
+        }
+      });
+    } else {
+      targetMap.getSource(sourceId).setData(data);
+    }
+  };
+  whenMapReady(targetMap, apply);
+  return data.features.length;
+}
+function clearMarkers(markerStore) {
+  markerStore.forEach(m => m.remove());
+  markerStore.length = 0;
+}
+function addSpotMarkers(targetMap, filtered, markerStore, options) {
+  const useDayOrder = options && options.dayOrder;
+  const size = (options && options.compact) ? 24 : 28;
+  filtered.forEach((s, idx) => {
+    const color = dayColors[s.day] || '#78909C';
+    const label = useDayOrder ? (idx + 1) : s.id;
+    const el = document.createElement('div');
+    el.className = 'ml-stop-marker';
+    el.style.width = size + 'px';
+    el.style.height = size + 'px';
+    el.style.background = color;
+    el.textContent = String(label);
+    const popup = new maplibregl.Popup({ offset: 16, closeButton: true, maxWidth: '240px' }).setHTML(spotPopupHtml(s));
+    const marker = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([s.lng, s.lat]).setPopup(popup).addTo(targetMap);
+    markerStore.push(marker);
+  });
+}
+function fitMapToSpots(targetMap, filtered, padding, maxZoom) {
+  if (!targetMap || !filtered.length) return;
+  if (filtered.length === 1) {
+    targetMap.easeTo({ center: [filtered[0].lng, filtered[0].lat], zoom: Math.min(14, maxZoom), duration: 350 });
+    return;
+  }
+  const bounds = new maplibregl.LngLatBounds();
+  filtered.forEach(s => bounds.extend([s.lng, s.lat]));
+  targetMap.fitBounds(bounds, { padding: padding, maxZoom: maxZoom, duration: 350 });
+}
+function createBaseMap(containerId, opts) {
+  const instance = new maplibregl.Map({
+    container: containerId,
+    style: MAP_STYLE,
+    center: [101.3, 4.2],
+    zoom: 6.4,
+    attributionControl: true,
+    scrollZoom: !!opts.scrollZoom,
+    cooperativeGestures: false,
+    pitchWithRotate: false,
+    dragRotate: false
+  });
+  instance.addControl(new maplibregl.NavigationControl({ showCompass: false, visualizePitch: false }), 'bottom-right');
+  if (opts.fullscreen) instance.addControl(new maplibregl.FullscreenControl(), 'bottom-right');
+  if (opts.geolocate) {
+    instance.addControl(new maplibregl.GeolocateControl({
+      positionOptions: { enableHighAccuracy: true },
+      trackUserLocation: false,
+      showUserLocation: true
+    }), 'bottom-right');
+  }
+  return instance;
+}
+function initMap() {
+  if (typeof maplibregl === 'undefined') { setTimeout(initMap, 100); return; }
+  const container = document.getElementById('mapContainer');
+  if (!container || container.clientHeight < 10) { setTimeout(initMap, 200); return; }
+  if (map) {
+    map.resize();
+    renderMarkers(fullMapDayFilter);
+    return;
+  }
+  map = createBaseMap('mapContainer', { scrollZoom: true, fullscreen: true, geolocate: true });
+  map.on('load', function() {
+    mapReady = true;
+    map.resize();
+    renderMarkers(fullMapDayFilter);
+  });
+  if (!mapFilterBound) {
+    mapFilterBound = true;
+    document.querySelectorAll('.map-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setFullMapDayFilter(btn.dataset.day);
+      });
+    });
+  }
 }
 function setFullMapDayFilter(dayFilter) {
   fullMapDayFilter = String(dayFilter);
@@ -1686,33 +1774,37 @@ function setFullMapDayFilter(dayFilter) {
 }
 function renderMarkers(dayFilter) {
   if (!map) return;
-  markers.forEach(m => map.removeLayer(m));
-  routeLines.forEach(l => map.removeLayer(l));
-  markers = []; routeLines = [];
   const filtered = spotsForDay(dayFilter);
-  addDayRoutes(map, filtered, routeLines);
-  const bounds = addSpotMarkers(map, filtered, markers, { compact: false, dayOrder: false });
-  if (bounds.length) map.fitBounds(bounds, { padding: [50, 50], maxZoom: 13 });
+  clearMarkers(markers);
+  addSpotMarkers(map, filtered, markers, { compact: false, dayOrder: false });
+  routeCount = setRouteData(map, 'full-routes', 'full-routes-line', filtered);
+  if (mapReady) {
+    map.resize();
+    fitMapToSpots(map, filtered, 48, 14);
+  } else {
+    map.once('load', function() { map.resize(); fitMapToSpots(map, filtered, 48, 14); });
+  }
 }
 function miniMapMetaText(dayFilter, count) {
   if (dayFilter === 'all') return `总览 · 全程 · ${count} 个点位`;
   return `Day ${dayFilter} · ${dayCities[dayFilter] || ''} · ${count} 个点位`;
 }
 function initMiniMap() {
-  if (typeof L === 'undefined') { setTimeout(initMiniMap, 100); return; }
+  if (typeof maplibregl === 'undefined') { setTimeout(initMiniMap, 100); return; }
   const container = document.getElementById('miniMapContainer');
   if (!container) return;
   if (miniMap) {
-    miniMap.invalidateSize();
+    miniMap.resize();
     renderMiniMarkers(miniMapDay);
     return;
   }
   if (container.clientHeight < 10 || container.clientWidth < 10) { setTimeout(initMiniMap, 200); return; }
-  miniMap = L.map('miniMapContainer', { zoomControl: false, attributionControl: true, scrollWheelZoom: false }).setView([4.2, 101.3], 7);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OSM', maxZoom: 19 }).addTo(miniMap);
-  L.control.zoom({ position: 'bottomright' }).addTo(miniMap);
-  renderMiniMarkers(miniMapDay);
-  setTimeout(() => { if (miniMap) { miniMap.invalidateSize(); renderMiniMarkers(miniMapDay); } }, 250);
+  miniMap = createBaseMap('miniMapContainer', { scrollZoom: false, fullscreen: false, geolocate: false });
+  miniMap.on('load', function() {
+    miniMapReady = true;
+    miniMap.resize();
+    renderMiniMarkers(miniMapDay);
+  });
 }
 function renderMiniMarkers(dayFilter) {
   miniMapDay = String(dayFilter);
@@ -1720,24 +1812,38 @@ function renderMiniMarkers(dayFilter) {
   const meta = document.getElementById('miniMapMeta');
   if (meta) meta.textContent = miniMapMetaText(miniMapDay, filtered.length);
   if (!miniMap) return;
-  miniMarkers.forEach(m => miniMap.removeLayer(m));
-  miniRouteLines.forEach(l => miniMap.removeLayer(l));
-  miniMarkers = []; miniRouteLines = [];
-  addDayRoutes(miniMap, filtered, miniRouteLines);
-  const bounds = addSpotMarkers(miniMap, filtered, miniMarkers, { compact: true, dayOrder: miniMapDay !== 'all' });
-  if (bounds.length) miniMap.fitBounds(bounds, { padding: [32, 32], maxZoom: 14 });
+  clearMarkers(miniMarkers);
+  addSpotMarkers(miniMap, filtered, miniMarkers, { compact: true, dayOrder: miniMapDay !== 'all' });
+  miniRouteCount = setRouteData(miniMap, 'mini-routes', 'mini-routes-line', filtered);
+  if (miniMapReady) {
+    miniMap.resize();
+    fitMapToSpots(miniMap, filtered, 44, 14);
+  } else {
+    miniMap.once('load', function() { miniMap.resize(); fitMapToSpots(miniMap, filtered, 44, 14); });
+  }
 }
 function updateMiniMapForDay(dayId) {
   const dayFilter = dayId === 'overview' ? 'all' : String(dayId).replace('day', '');
   miniMapDay = dayFilter;
   if (!miniMap) { initMiniMap(); return; }
-  miniMap.invalidateSize();
+  miniMap.resize();
   renderMiniMarkers(dayFilter);
 }
 function getMiniMapDebug() {
   if (!miniMap) return null;
   const c = miniMap.getCenter();
-  return { day: miniMapDay, markers: miniMarkers.length, lat: c.lat, lng: c.lng, zoom: miniMap.getZoom(), routes: miniRouteLines.length };
+  const canvas = miniMap.getCanvas();
+  return {
+    day: miniMapDay,
+    markers: miniMarkers.length,
+    lat: c.lat,
+    lng: c.lng,
+    zoom: miniMap.getZoom(),
+    routes: miniRouteCount,
+    canvasW: canvas ? canvas.width : 0,
+    canvasH: canvas ? canvas.height : 0,
+    loaded: miniMap.loaded()
+  };
 }
 function openFullMapFromMini() {
   const target = miniMapDay === 'all' ? 'all' : miniMapDay;
@@ -1746,7 +1852,7 @@ function openFullMapFromMini() {
   setTimeout(() => {
     initMap();
     setFullMapDayFilter(target);
-    if (map) map.invalidateSize();
+    if (map) { map.resize(); renderMarkers(fullMapDayFilter); }
   }, 220);
 }
 const _origSwitchTab = switchTab;
@@ -1756,8 +1862,14 @@ switchTab = function(tab) {
   if (tab === 'itinerary') setTimeout(() => initMiniMap(), 80);
 };
 window.addEventListener('resize', function() {
-  if (miniMap && document.getElementById('tab-itinerary').classList.contains('active')) miniMap.invalidateSize();
-  if (map && document.getElementById('tab-map').classList.contains('active')) map.invalidateSize();
+  if (miniMap && document.getElementById('tab-itinerary').classList.contains('active')) {
+    miniMap.resize();
+    fitMapToSpots(miniMap, spotsForDay(miniMapDay), 44, 14);
+  }
+  if (map && document.getElementById('tab-map').classList.contains('active')) {
+    map.resize();
+    fitMapToSpots(map, spotsForDay(fullMapDayFilter), 48, 14);
+  }
 });
 setTimeout(initMiniMap, 120);
 
