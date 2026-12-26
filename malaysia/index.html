@@ -584,7 +584,7 @@
   </div>
   <div class="mini-map-card" id="miniMapCard">
     <div class="mini-map-bar">
-      <div class="mini-map-meta" id="miniMapMeta">Day 1 · 布城 · 4 个点位</div>
+      <div class="mini-map-meta" id="miniMapMeta">Day 1 · 布城 · 5 个点位</div>
       <button type="button" class="mini-map-expand" onclick="openFullMapFromMini()">放大地图</button>
     </div>
     <div id="miniMapContainer" role="img" aria-label="当日行程缩小地图"></div>
@@ -679,10 +679,12 @@
         <div class="tl-dot-wrap"><div class="tl-dot dot-food"></div></div>
         <div class="tl-content">
           <div class="tl-time">约 19:00</div>
-          <div class="tl-name">阿拉曼大商场晚饭</div>
-          <div class="tl-desc">Alamanda Putrajaya。</div>
-          <div class="tl-loc"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg> <span>Alamanda Putrajaya · <a href="https://www.google.com/maps/search/?api=1&query=Alamanda+Shopping+Centre+Putrajaya" target="_blank" rel="noopener">地图</a></span></div>
+          <div class="tl-name">Food Valet Putrajaya 晚饭</div>
+          <div class="tl-desc">布城集装箱美食市集，位于 <strong>Presint 4</strong>（Persiaran Perdana, Presint 4, 62100 Putrajaya）。每天 <strong>11:00–00:00</strong> 营业，周四照常开，可避开周四休市的传统夜市。约 30–40 个集装箱档口，有顶棚、过道宽好推车、场地维护整洁，当地带娃与卫生口碑最好。人均约 RM 15–30，支持马币现金及当地扫码。<br><strong>交通：</strong>距粉红清真寺打车约 3.4 公里 / 4–6 分钟；距 Pulse Grande 打车约 5.4 公里 / 9–12 分钟。<br><strong>带跳跳：</strong>Keycap 酱油鸡饭（辣酱分装）刚好；API Pizza 现烤薄底披萨与意面不辣，最稳妥。也可点 Sate Baung 现烤沙嗲与烤羊肉串，或 Sebookit Station（Kiosk 22A）吉兰丹汤粉，点不辣。<br><strong>大人尝鲜：</strong>Itik Salai Mashthar 烟熏鸭椰浆咖喱、Asam Pedas Cili Kampung 传统酸辣鱼、Ayam Geprek Cputeh（Kiosk 18B）脆皮炸鸡饭。<br><strong>甜点：</strong>Roti Wap 蒸烤软面包，或榴莲酱蘸小面包 Roti Paung + Serawa Durian（约 RM 10.90）；还有 Kueh Keria Gula Melaka 马六甲椰糖红薯甜甜圈，以及中庭传统马来糕点与煎蕊 Cendol。<br><strong>一家三口：</strong>Keycap 酱油鸡饭（辣酱分装）+ API Pizza + 几串沙嗲 + 榴莲面包或椰糖甜甜圈。</div>
+          <div class="tl-tip">若想改去室内商场，阿拉曼大 Alamanda 仍可作备选。Food Valet 周四照常营业。</div>
+          <div class="tl-loc"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg> <span>Food Valet Putrajaya · <a href="https://www.google.com/maps/search/?api=1&query=Food+Valet+Putrajaya" target="_blank" rel="noopener">地图</a></span></div>
           <span class="tl-tag tag-food">晚饭</span>
+          <span class="tl-tag tag-tips">带娃友好</span>
         </div>
       </div>
       <div class="tl-item">
@@ -690,7 +692,7 @@
         <div class="tl-content">
           <div class="tl-time">约 20:30</div>
           <div class="tl-name">回酒店，跳跳洗澡睡觉</div>
-          <div class="tl-desc">飞机上尽量让跳跳睡一会儿。到酒店先洗澡、吃点东西再出门。</div>
+          <div class="tl-desc">飞机上尽量让跳跳睡一会儿。晚饭后回酒店洗澡睡觉。</div>
           
           
         </div>
@@ -1703,22 +1705,23 @@ const spots = [
   {id:1,name_zh:"KLIA T1",short_zh:"KLIA机场",name_en:"Kuala Lumpur International Airport",lat:2.74480,lng:101.70745,day:1,note:"抵达与国际入境",label_pos:"bottom"},
   {id:2,name_zh:"Pulse Grande 布城",short_zh:"脉搏大酒店",name_en:"Pulse Grande Hotel Putrajaya",lat:2.94318,lng:101.70018,day:1,note:"第一晚住宿，已预订",label_pos:"left"},
   {id:3,name_zh:"布特拉清真寺",short_zh:"粉红清真寺",name_en:"Putra Mosque Putrajaya",lat:2.93608,lng:101.68868,day:1,note:"傍晚隔湖看外观",label_pos:"right"},
-  {id:4,name_zh:"阿拉曼大",short_zh:"阿拉曼大",name_en:"Alamanda Putrajaya",lat:2.93957,lng:101.71028,day:1,note:"商场晚饭",label_pos:"top"},
-  {id:5,name_zh:"布城植物园",short_zh:"植物园",name_en:"Taman Botani Putrajaya",lat:2.94650,lng:101.69520,day:2,note:"上午带娃逛入口与摩洛哥馆",label_pos:"left"},
-  {id:6,name_zh:"KLIA2",short_zh:"KLIA2",name_en:"KLIA2",lat:2.74416,lng:101.68544,day:2,note:"亚航国内线出发",label_pos:"bottom"},
-  {id:7,name_zh:"兰卡威机场",short_zh:"兰卡威机场",name_en:"Langkawi International Airport",lat:6.33022,lng:99.72894,day:2,note:"抵达后打车去珍南",label_pos:"top"},
-  {id:8,name_zh:"珍南海滩",short_zh:"珍南海滩",name_en:"Pantai Cenang Langkawi",lat:6.29134,lng:99.72894,day:2,note:"附近入住，酒店未订",label_pos:"bottom"},
-  {id:9,name_zh:"珍南海滩",short_zh:"珍南海滩",name_en:"Pantai Cenang Langkawi",lat:6.29134,lng:99.72894,day:3,note:"跳岛、日落与沙滩活动",label_pos:"bottom"},
-  {id:10,name_zh:"Pelangi（未订）",short_zh:"彩虹度假酒店",name_en:"Pelangi Beach Resort Langkawi",lat:6.29930,lng:99.72167,day:4,note:"换酒店，尚未预订",label_pos:"bottom"},
-  {id:11,name_zh:"兰卡威机场",short_zh:"兰卡威机场",name_en:"Langkawi International Airport",lat:6.33022,lng:99.72894,day:5,note:"飞往槟城",label_pos:"left"},
-  {id:12,name_zh:"槟城机场",short_zh:"槟城机场",name_en:"Penang International Airport",lat:5.29673,lng:100.27479,day:5,note:"抵达后去乔治市，酒店未订",label_pos:"right"},
-  {id:13,name_zh:"圣乔治教堂",short_zh:"圣乔治教堂",name_en:"St George Church Penang",lat:5.41962,lng:100.33909,day:6,note:"周二可看",label_pos:"left"},
-  {id:14,name_zh:"康华丽斯堡",short_zh:"康华利斯堡",name_en:"Fort Cornwallis",lat:5.42045,lng:100.34433,day:6,note:"城墙与海边",label_pos:"right"},
-  {id:15,name_zh:"姓氏桥",short_zh:"姓氏桥",name_en:"Chew Jetty Penang",lat:5.41197,lng:100.34003,day:6,note:"傍晚木屋桥",label_pos:"top"},
-  {id:16,name_zh:"侨生博物馆",short_zh:"娘惹博物馆",name_en:"Pinang Peranakan Mansion",lat:5.41779,lng:100.34113,day:7,note:"室内参观，馆内不能拍照",label_pos:"left"},
-  {id:17,name_zh:"蓝屋",short_zh:"蓝屋",name_en:"Cheong Fatt Tze Mansion",lat:5.42152,lng:100.33477,day:7,note:"可看蓝色外墙或导览",label_pos:"right"},
-  {id:18,name_zh:"榴莲天下一带",short_zh:"榴莲山谷",name_en:"Gat Lebuh Armenian Penang",lat:5.41409,lng:100.33870,day:7,note:"当季榴莲待确认",label_pos:"bottom"},
-  {id:19,name_zh:"槟城机场",short_zh:"槟城机场",name_en:"Penang International Airport",lat:5.29673,lng:100.27479,day:8,note:"值机出境，飞深圳",label_pos:"bottom"}
+  {id:4,name_zh:"阿拉曼大",short_zh:"阿拉曼大",name_en:"Alamanda Putrajaya",lat:2.93957,lng:101.71028,day:1,note:"商场晚饭备选",label_pos:"top"},
+  {id:5,name_zh:"Food Valet 美食市集",short_zh:"美食市集",name_en:"Food Valet Putrajaya",lat:2.9101484,lng:101.6835553,day:1,note:"集装箱美食市集晚饭",label_pos:"bottom"},
+  {id:6,name_zh:"布城植物园",short_zh:"植物园",name_en:"Taman Botani Putrajaya",lat:2.94650,lng:101.69520,day:2,note:"上午带娃逛入口与摩洛哥馆",label_pos:"left"},
+  {id:7,name_zh:"KLIA2",short_zh:"KLIA2",name_en:"KLIA2",lat:2.74416,lng:101.68544,day:2,note:"亚航国内线出发",label_pos:"bottom"},
+  {id:8,name_zh:"兰卡威机场",short_zh:"兰卡威机场",name_en:"Langkawi International Airport",lat:6.33022,lng:99.72894,day:2,note:"抵达后打车去珍南",label_pos:"top"},
+  {id:9,name_zh:"珍南海滩",short_zh:"珍南海滩",name_en:"Pantai Cenang Langkawi",lat:6.29134,lng:99.72894,day:2,note:"附近入住，酒店未订",label_pos:"bottom"},
+  {id:10,name_zh:"珍南海滩",short_zh:"珍南海滩",name_en:"Pantai Cenang Langkawi",lat:6.29134,lng:99.72894,day:3,note:"跳岛、日落与沙滩活动",label_pos:"bottom"},
+  {id:11,name_zh:"Pelangi（未订）",short_zh:"彩虹度假酒店",name_en:"Pelangi Beach Resort Langkawi",lat:6.29930,lng:99.72167,day:4,note:"换酒店，尚未预订",label_pos:"bottom"},
+  {id:12,name_zh:"兰卡威机场",short_zh:"兰卡威机场",name_en:"Langkawi International Airport",lat:6.33022,lng:99.72894,day:5,note:"飞往槟城",label_pos:"left"},
+  {id:13,name_zh:"槟城机场",short_zh:"槟城机场",name_en:"Penang International Airport",lat:5.29673,lng:100.27479,day:5,note:"抵达后去乔治市，酒店未订",label_pos:"right"},
+  {id:14,name_zh:"圣乔治教堂",short_zh:"圣乔治教堂",name_en:"St George Church Penang",lat:5.41962,lng:100.33909,day:6,note:"周二可看",label_pos:"left"},
+  {id:15,name_zh:"康华丽斯堡",short_zh:"康华利斯堡",name_en:"Fort Cornwallis",lat:5.42045,lng:100.34433,day:6,note:"城墙与海边",label_pos:"right"},
+  {id:16,name_zh:"姓氏桥",short_zh:"姓氏桥",name_en:"Chew Jetty Penang",lat:5.41197,lng:100.34003,day:6,note:"傍晚木屋桥",label_pos:"top"},
+  {id:17,name_zh:"侨生博物馆",short_zh:"娘惹博物馆",name_en:"Pinang Peranakan Mansion",lat:5.41779,lng:100.34113,day:7,note:"室内参观，馆内不能拍照",label_pos:"left"},
+  {id:18,name_zh:"蓝屋",short_zh:"蓝屋",name_en:"Cheong Fatt Tze Mansion",lat:5.42152,lng:100.33477,day:7,note:"可看蓝色外墙或导览",label_pos:"right"},
+  {id:19,name_zh:"榴莲天下一带",short_zh:"榴莲山谷",name_en:"Gat Lebuh Armenian Penang",lat:5.41409,lng:100.33870,day:7,note:"当季榴莲待确认",label_pos:"bottom"},
+  {id:20,name_zh:"槟城机场",short_zh:"槟城机场",name_en:"Penang International Airport",lat:5.29673,lng:100.27479,day:8,note:"值机出境，飞深圳",label_pos:"bottom"}
 ];
 const regionAnchors = [
   {name:'吉隆坡', lng:101.6869, lat:3.1390},
