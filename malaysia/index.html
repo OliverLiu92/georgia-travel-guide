@@ -102,6 +102,10 @@
   .tl-img-row { display: flex; gap: 8px; margin-top: 10px; }
   .tl-img-row img { flex: 1; min-width: 0; max-width: 240px; height: auto; border-radius: 10px; cursor: pointer; transition: transform .2s; }
   .tl-img-row img:hover { transform: scale(1.02); }
+  .tl-photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .tl-photo-grid figure { margin: 0; min-width: 0; }
+  .tl-photo-grid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; border-radius: 10px; cursor: pointer; background: #f0f0f2; }
+  .tl-photo-grid figcaption { font-size: 11px; color: #888; line-height: 1.4; margin-top: 4px; }
   .backup-card img { width: 100%; border-radius: 8px; margin-top: 8px; cursor: pointer; transition: opacity .4s ease; }
   .backup-card img[loading="lazy"] { opacity: 0; }
   .backup-card img.loaded { opacity: 1; }
@@ -337,6 +341,9 @@
     .tl-img img:hover { transform: none; }
     .tl-img-row { flex-direction: column; }
     .tl-img-row img { max-width: 100%; }
+    .tl-photo-grid { gap: 6px; }
+    .tl-photo-grid img { border-radius: 8px; }
+    .tl-photo-grid figcaption { font-size: 10.5px; }
 
     /* --- 乘机人信息溢出 --- */
     .passenger-info, [style*="background:#F8F9FA"] { font-size: 12px; word-break: break-all; }
@@ -803,7 +810,26 @@
         <div class="tl-content">
           <div class="tl-time">约 20:30</div>
           <div class="tl-name">晚饭：酒店旁边的珍南餐车夜市 Pantai Cenang night market</div>
-          <div class="tl-desc">地址在 Jalan Pantai Chenang，酒店约 100 米内，入住后走过去。这是每天傍晚开的餐车夜市，不是每周四才开的 Temonyong 夜市。吃完早点休息。</div>
+          <div class="tl-desc">地址在 Jalan Pantai Chenang，酒店约 100 米内，入住后走过去。这是每天傍晚开的餐车夜市，不是每周四才开的 Temonyong 夜市。吃完早点休息。<br><strong>肉丸汤 Bakso（Bakso Cenangs）：</strong>同街 4.7 分高口碑，汤浓肉丸足，可配米粉或黄面，带跳跳友好。<br><strong>炒粿条（Wan Langkawi Char Kuey Teow）：</strong>评论点名较多（各摊水平有差异，现场看人气选）。<br><strong>鸡肉沙爹 &amp; 烤串（ANR Streetfood）：</strong>鸡肉沙爹、黑椒烤串 Lokching 被多次推荐；带娃提前说不辣，注意选现烤新鲜的。<br><strong>鲜榨果汁 &amp; 椰子水：</strong>入口处椰子水、鲜榨水果杯/奶昔好评多（可要求不加糖/少冰）；冰美禄、泰式奶茶也常见。<br><strong>甜品与其他：</strong>芒果糯米饭、现做泰式炒河粉 / 菠萝炒饭、Ina 摊仁当咖喱。</div>
+          <div class="tl-photo-grid">
+            <figure>
+              <img src="images/cenang-night-market-overview.jpg" alt="餐车夜市实景，左侧黄车为 ANR Streetfood" loading="lazy" onclick="openLightbox(this)">
+              <figcaption>餐车夜市实景（左侧黄车为 ANR Streetfood）</figcaption>
+            </figure>
+            <figure>
+              <img src="images/bakso-cenangs-sign.jpg" alt="Bakso Cenangs 橙白招牌" loading="lazy" onclick="openLightbox(this)">
+              <figcaption>Bakso Cenangs 招牌（认准橙白横幅）</figcaption>
+            </figure>
+            <figure>
+              <img src="images/bakso-cenangs-bowl.jpg" alt="Bakso Cenangs 牛肉丸汤" loading="lazy" onclick="openLightbox(this)">
+              <figcaption>Bakso Cenangs 牛肉丸汤实拍</figcaption>
+            </figure>
+            <figure>
+              <img src="images/cenang-fresh-juice-stall.jpg" alt="鲜榨果汁和水果杯餐车" loading="lazy" onclick="openLightbox(this)">
+              <figcaption>鲜榨果汁 &amp; 水果杯餐车（可定制少糖少冰）</figcaption>
+            </figure>
+          </div>
+          <div class="tl-tip">小摊多半只收现金，备小额林吉特；每晚出摊车数有浮动，优先带跳跳吃肉丸汤、不辣沙爹和鲜榨果汁。</div>
           <div class="tl-loc"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg> <span>Pantai Cenang night market · <a href="https://www.google.com/maps/search/?api=1&query=Pantai+Cenang+night+market+Langkawi" target="_blank" rel="noopener">地图</a></span></div>
           <span class="tl-tag tag-food">晚饭</span>
         </div>
